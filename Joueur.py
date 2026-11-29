@@ -1,4 +1,4 @@
-from Cartes import *
+from Cartes import Monument, Etablissement
 class Joueur:
     def __init__(self):
         self._argent = {

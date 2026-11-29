@@ -79,7 +79,7 @@ def trouver_paiement(montant, pieces_joueur, reserve):
         if monnaie is not None:
             """
             Si oui, on renvoie paiement, un dictionnaire qui contient les pieces que le joueur envoie a la banque
-            et monnaie, un dictionnaire qui contient les pieces que le joueur a paye en trop et que la banque lui envoie
+            et monnaie, un dictionnaire qui contient les pieces que le joueur a paye en trop et que la banque lui renvoie
             Si non, on test une autre combinaison
             """
             return paiement, monnaie
