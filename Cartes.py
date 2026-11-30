@@ -110,13 +110,33 @@ class Monument(Carte):
     def effet_carte(self, joueur, partie, De1, De2):
         effet = self._effets.get(self._nom)
 
-        if effet is not None:
+        if effet is not None and self._est_construit == True:
             effet(joueur, partie, De1, De2)
     
 class Etablissement(Carte):
 
+    _rolls = {
+
+        "Champs de Blé": [1],
+        "Ferme": [2],
+        "Boulangerie": [2, 3],
+        "Café": [3],
+        "Supérette": [4],
+        "Forêt": [5],
+        "Fromagerie": [7],
+        "Fabrique de meubles": [8],
+        "Mine": [9],
+        "Restaurant": [9, 10],
+        "Verger": [10],
+        "Marché de Fruits et Légumes": [11, 12],
+        "Stade": [6],
+        "Centre d'affaires": [6],
+        "Chaîne de télévision": [6]
+    }
+
     def __init__(self, nom, varianteJoueur:bool = False):
         super().__init__(nom)
+        self._roll:int = self._rolls.get(nom, [])
         if varianteJoueur:
             self._quantite = 0 if self._nom not in ["Champs de Blé","Boulangerie"] else 1
         else:
@@ -144,7 +164,7 @@ class Etablissement(Carte):
     def effet_carte(self, joueur, partie, roll):
         effet = self._effets.get(self._nom)
 
-        if effet is not None:
+        if effet is not None and roll in self.roll:
             effet(joueur, partie, roll)
 
     

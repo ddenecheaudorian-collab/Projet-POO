@@ -23,7 +23,6 @@ class Partie:
         self._banque:Banque = Banque(len(liste_joueur))
         self._De1:De = De()
         self._De2:De = De()
-        self._joueur_actif:int = int(input(f"Quel joueur a visité un parc d'attractions le plus récemment ? {list(range(1,len(liste_joueur)+1))}"))-1
         self._historique:list[str] = []
         self._reserve_etablissement = {
 
@@ -48,6 +47,19 @@ class Partie:
             "Parc d'attractions" : Monument("Parc d'attractions")
 
         }
+
+
+        while True:
+            try:
+                test = int(input(f"Quel joueur a visité un parc d'attractions le plus récemment ? {list(range(1,len(liste_joueur)+1))}"))
+                if 1 <= test <= 4:
+                    self._joueur_actif:int = test-1
+                    break
+                else:
+                    print("Veuillez choisir un joueur entre 1 et 4") 
+
+            except ValueError:
+                print ("Veuillez saisir un nombre entier")
 
 
 
@@ -114,13 +126,13 @@ class Partie:
 
     def echange(self, joueur1):
 
-        temp1 = [(joueur1.liste_cartes[c].nom, joueur1.liste_cartes[c].quantite) for c in joueur1.liste_cartes if joueur1.liste_cartes[c].type not in ["Complexe", "Monument"]]
+        temp1 = [f"{joueur1.liste_cartes[c].nom}, Quantité : {joueur1.liste_cartes[c].quantite}" for c in joueur1.liste_cartes if joueur1.liste_cartes[c].type not in ["Complexe", "Monument"]]
         print("==== LISTE DE VOS CARTES ====")
         print("\n".join(temp1))
         print()
         carte1 = joueur1.liste_cartes[input(f"\nChoisissez une carte que vous vous voulez échanger")]
         joueur2 = self._liste_joueur[int(input(f"Choisissez le joueur avec lequel vous voulez échanger : {[i for i in range(len(self._liste_joueur)) if self._liste_joueur[i] is not joueur1]}"))]
-        temp2 = [(joueur2.liste_cartes[c].nom, joueur2.liste_cartes[c].quantite) for c in joueur2.liste_cartes if joueur2.liste_cartes[c].type not in ["Complexe", "Monument"]]
+        temp2 = [f"{joueur2.liste_cartes[c].nom}, Quantité : {joueur2.liste_cartes[c].quantite}" for c in joueur2.liste_cartes if joueur2.liste_cartes[c].type not in ["Complexe", "Monument"]]
         print(f"==== LISTE DES CARTES DU JOUEUR {self.liste_joueur.index(joueur2)} ====")
         print("\n".join(temp2))
         print()
@@ -153,10 +165,15 @@ class Partie:
             self._De1.roll_mem,self._De2.roll_mem = 0,0
             fin_partie, gagnant = self.est_finie()
 
-        print(f"Le joueur {gagnant} remporte la partie")
+        print(f"==== LE JOUEUR {gagnant} REMPORTE LA PARTIE ====")
         for i in range(len(self._liste_joueur)):
             joueur = self._liste_joueur[i]
-            print(f"Cartes du joueur {i+1} : {[(joueur.liste_cartes[c].nom, joueur.liste_cartes[c].quantite) for c in joueur.liste_cartes]}")
+            temp2 = [f"{joueur.liste_cartes[c].nom}, Quantite : {joueur.liste_cartes[c].quantite}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type != "Monument"] + [f"Monument : {joueur.liste_cartes[c].nom}, Construit : {joueur.liste_cartes[c].est_construit}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type == "Monument"]
+            print()
+            print(f"==== LISTES DES CARTES DU JOUEUR {i+1} ====")
+            print()
+            print("\n".join(temp2))
+            print()
 
 
         
@@ -170,7 +187,7 @@ class Partie:
         self._De1.roll()
         self._historique = []
 
-        print("==== Argent de chaque joueur avant transactions (au format [Pieces de 1, Pieces de 5, Pieces de 10]) ====")
+        print("==== Argent de chaque joueur avant transactions (au format [Pièces de 1, Pièces de 5, Pièces de 10]) ====")
         print()
         for j in self._liste_joueur:
             print(f"Joueur {self._liste_joueur.index(j)+1} : [{j.argent[1]},{j.argent[5]},{j.argent[10]}] Total : {j.total_argent}")
@@ -185,7 +202,10 @@ class Partie:
 
         roll = self._De1.roll_mem + self._De2.roll_mem
 
-        print(f"Résultat du lancer de dé : De 1 : {self._De1.roll_mem}, De 2 : {self._De2.roll_mem}")
+        print("==== LANCER DE DÉ ====")
+        print()
+        print(f"Dé 1 : {self._De1.roll_mem}")
+        print(f"Dé 2 : {self._De2.roll_mem}")
         print()
 
         for nom in joueur.liste_cartes:
@@ -224,7 +244,7 @@ class Partie:
                             if c.nom == nom:
                                 construction_possible.remove(c)
 
-            temp1 = [f"{c.nom}, Quantite disponible : {c.quantite}, Cout de Construction : {c.cout_construction}" for c in construction_possible if c.type != "Monument"] + [f"{c.nom}, Cout de Construction : {c.cout_construction}" for c in construction_possible if c.type == "Monument"]
+            temp1 = [f"{c.nom}, Quantite disponible : {c.quantite}, Cout de Construction : {c.cout_construction}" for c in construction_possible if c.type != "Monument" and joueur.total_argent >= c.cout_construction] + [f"{c.nom}, Cout de Construction : {c.cout_construction}" for c in construction_possible if c.type == "Monument" and joueur.total_argent >= c.cout_construction]
             temp2 = [f"{joueur.liste_cartes[c].nom}, Quantite : {joueur.liste_cartes[c].quantite}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type != "Monument"] + [f"Monument : {joueur.liste_cartes[c].nom}, Construit : {joueur.liste_cartes[c].est_construit}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type == "Monument"]
 
             print("==== Liste des bâtiments que le joueur peut construire ====")
