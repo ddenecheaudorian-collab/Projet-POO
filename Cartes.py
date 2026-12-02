@@ -165,7 +165,7 @@ class Etablissement(Carte):
         effet = self._effets.get(self._nom)
 
         if effet is not None and roll in self.roll:
-            effet(joueur, partie, roll)
+            effet(joueur, partie)
 
     
 

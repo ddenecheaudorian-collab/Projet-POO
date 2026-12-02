@@ -1,6 +1,7 @@
 from Cartes import Monument, Etablissement
 class Joueur:
     def __init__(self):
+        self._est_IA:bool = False
         self._argent = {
 
             1 : 3,
@@ -31,7 +32,12 @@ class Joueur:
             "Parc d'attractions" : Monument("Parc d'attractions")
 
         }
-
+    @property
+    def est_IA(self):
+        return self._est_IA
+    @est_IA.setter
+    def est_IA(self,nv:bool):
+        self._est_IA = nv
     @property
     def liste_cartes(self):
         return self._liste_cartes
