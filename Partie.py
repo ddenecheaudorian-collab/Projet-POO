@@ -20,12 +20,25 @@ class De:
         self._roll_mem = npr.randint(1,7)
 
 class Partie:
-    def __init__(self, liste_joueur, modeIA = False, verification = False):
-        self._liste_joueur = liste_joueur
-        self._banque:Banque = Banque(len(liste_joueur))
+    def __init__(self, verification = False):
+        while True:
+            try:
+                temp = int(input("Avec combien de joueurs voulez-vous jouer ? [2,3,4]"))
+                if not (2 <= temp <= 4):
+                    print("Veuillez choisir un nombre de joueur entre 2 et 4")
+                    continue
+            except ValueError:
+                print ("Veuillez saisir un nombre entier")
+            else:
+                break
+        temp_liste = []
+        for _ in range(temp):
+            temp_liste.append(Joueur())
+        self._liste_joueur = temp_liste
+        self._banque:Banque = Banque(len(self._liste_joueur))
         self._De1:De = De()
         self._De2:De = De()
-        self._modeIA:bool = modeIA
+        self._modeIA:bool = bool(input(f"Jouer contre des IA ? [Y/N]").lower() == "y")
         self._verification:bool = verification
         self._historique:list[str] = []
         self._reserve_etablissement = {
@@ -56,20 +69,23 @@ class Partie:
         while True:
             try:
                 
-                test = int(input(f"Quel joueur commence la partie ? {list(range(1,len(liste_joueur)+1))}"))
+                test = int(input(f"Quel joueur commence la partie ? {list(range(1,len(self._liste_joueur)+1))}"))
+                if 1 <= test <= len(self._liste_joueur):
+                    self._joueur_actif:int = test-1
+                else:
+                    print("Veuillez choisir un joueur entre 1 et 4")
+                    continue
                 if self._modeIA:
-                    test2 = int(input(f"Quel joueur voulez-vous controller ? {list(range(1,len(liste_joueur)+1))}"))
-                    if 1 <= test <= len(liste_joueur) and 1 <= test2 <= len(liste_joueur):
-                        self._joueur_actif:int = test-1
+                    test2 = int(input(f"Quel joueur voulez-vous controller ? {list(range(1,len(self._liste_joueur)+1))}"))
+                    if 1 <= test2 <= len(self._liste_joueur):
                         for j in self._liste_joueur:
                             if j != self._liste_joueur[test2-1]:
                                 j.est_IA = True
                         break
-                if 1 <= test <= len(liste_joueur):
-                    self._joueur_actif:int = test-1
-                    break
-                else:
-                    print("Veuillez choisir un joueur entre 1 et 4") 
+                    else:
+                        print("Veuillez choisir un joueur entre 1 et 4")
+                        continue
+                break
 
             except ValueError:
                 print ("Veuillez saisir un nombre entier")
@@ -320,7 +336,7 @@ class Partie:
             if joueur.total_argent == 0:
                 economiser = True
             else:
-                economiser = random.choice([True,False])
+                economiser = True if npr.binomial(1,1/4) == 1 else False
         else:
             economiser = bool(input(f"Le joueur {self._liste_joueur.index(joueur)+1} doit-il économiser ? [Y/N]").lower() == "y")
             print()
@@ -334,9 +350,9 @@ class Partie:
             for nom in self._reserve_etablissement:
                 carte_temp = self._reserve_etablissement[nom]
                 if carte_temp.type == "Monument":
-                    if joueur.liste_cartes[nom].est_construit == False:
+                    if joueur.liste_cartes[nom].est_construit == False and joueur.total_argent >= joueur.liste_cartes[nom].cout_construction:
                         construction_possible.append(carte_temp)
-                elif carte_temp.quantite > 0:
+                elif carte_temp.quantite > 0 and joueur.total_argent >= joueur.liste_cartes[nom].cout_construction:
                     construction_possible.append(carte_temp)
             for nom in joueur.liste_cartes:
                 if joueur.liste_cartes[nom].type != "Monument":
@@ -345,7 +361,7 @@ class Partie:
                             if c.nom == nom:
                                 construction_possible.remove(c)
 
-            temp1 = [f"{c.nom}, Quantité disponible : {c.quantite}, Coût de Construction : {c.cout_construction}" for c in construction_possible if c.type != "Monument" and joueur.total_argent >= c.cout_construction] + [f"{c.nom}, Coût de Construction : {c.cout_construction}" for c in construction_possible if c.type == "Monument" and joueur.total_argent >= c.cout_construction]
+            temp1 = [f"{c.nom}, Quantité disponible : {c.quantite}, Coût de Construction : {c.cout_construction}" for c in construction_possible if c.type != "Monument"] + [f"{c.nom}, Coût de Construction : {c.cout_construction}" for c in construction_possible if c.type == "Monument"]
             temp2 = [f"{joueur.liste_cartes[c].nom}, Quantité : {joueur.liste_cartes[c].quantite}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type != "Monument" and joueur.liste_cartes[c].quantite > 0] + [f"{joueur.liste_cartes[c].nom}" for c in joueur.liste_cartes if joueur.liste_cartes[c].type == "Monument" and joueur.liste_cartes[c].est_construit == True]
 
             print(f"{'BATIMENTS CONSTRUCTIBLES':<85} BATIMENTS CONSTRUITS")
@@ -355,11 +371,23 @@ class Partie:
             print()
 
             if joueur.est_IA:
-                temp3 = [c.nom for c in construction_possible if c.type != "Monument" and joueur.total_argent >= c.cout_construction] + [c.nom for c in construction_possible if c.type == "Monument" and joueur.total_argent >= c.cout_construction]
+                temp3 = [c.nom for c in construction_possible if c.type != "Monument"] + [c.nom for c in construction_possible if c.type == "Monument"]
                 carte_a_construire = random.choice(temp3)
             else:
-                carte_a_construire = input(f"Le joueur {self._liste_joueur.index(joueur)+1} possede un total de {joueur.total_argent} pieces, quelle carte voulez-vous construire ?")
+                while True:
+                    try:
+                        test1 = False
+                        carte_a_construire = input(f"Le joueur {self._liste_joueur.index(joueur)+1} possede un total de {joueur.total_argent} pieces, quelle carte voulez-vous construire ?")
+                        for test in construction_possible:
+                            if test.nom == carte_a_construire:
+                                test1 = True
+                        if test1:
+                            break
+                        else:
+                            print("Veuillez choisir une carte que vous pouvez construire")
 
+                    except:
+                        continue
             if self._verification:
                 print("==== Etat de la banque avant construction ====")
                 print()
@@ -387,6 +415,5 @@ class Partie:
         
 
 if __name__ == "__main__":
-    P = Partie([Joueur(), Joueur(),Joueur(),Joueur()], modeIA = True)
+    P = Partie()
     P.jouer()
-

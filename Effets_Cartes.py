@@ -77,7 +77,18 @@ class Effets:
             if joueur.est_IA:
                 j = partie.liste_joueur[random.choice([i for i in range(len(partie.liste_joueur)) if partie.liste_joueur[i] is not joueur])]
             else:
-                j = partie.liste_joueur[int(input(f"Choisissez un joueur pour qu'il vous donnent l'équivalent de 5 pièces : {[i+1 for i in range(len(partie.liste_joueur)) if partie.liste_joueur[i] is not joueur]}"))-1]
+                while True:
+                    try:
+                        liste_test = [i+1 for i in range(len(partie.liste_joueur)) if partie.liste_joueur[i] is not joueur]
+                        Dem = int(input(f"Choisissez un joueur pour qu'il vous donnent l'équivalent de 5 pièces : {liste_test}"))
+                        if Dem not in liste_test:
+                            print("Saisie invalide, choisissez un joueur")
+                            continue
+                    except ValueError:
+                        print ("Veuillez saisir un nombre entier")
+                    else:
+                        break
+                j = partie.liste_joueur[Dem-1]
             j.transfert(joueur,5*carte.quantite,partie)
             partie.historique.append(f"Chaîne de télévision : Le joueur {partie.liste_joueur.index(joueur)+1} recoit {5*carte.quantite} pieces de la part du joueur {partie.liste_joueur.index(j)+1}")
 
