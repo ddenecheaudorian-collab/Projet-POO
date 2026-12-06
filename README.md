@@ -29,7 +29,7 @@ nombre de joueurs, le mode de jeu et le joueur qui commence.
 Dans le même terminal, exécuter :
 
 ``` bash
-python Tests_minivilles.py
+python Tests.py
 ```
 
 Un test réussi est indiqué par `ok`. À la fin, `unittest` affiche le
