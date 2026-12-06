@@ -11,7 +11,7 @@ Placer les fichiers Python du projet dans un même dossier
 -   `Cartes.py` : définition des établissements et des monuments.
 -   `Effets_Cartes.py` : effets associés aux cartes.
 -   `Banque.py` : gestion de la réserve de pièces et des paiements.
--   `Tests_minivilles.py` : tests des différentes classes et méthodes
+-   `Tests.py` : tests des différentes classes et méthodes
 
 ## 2. Lancer le jeu
 
