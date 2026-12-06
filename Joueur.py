@@ -59,7 +59,7 @@ class Joueur:
         carte.construire()
 
 
-    def transfert(self, joueur2, montant, partie):
+    def transfert(self, joueur2, montant, partie): #Faire JoueurA --> JoueurB revient a faire JoueurA --> Banque --> JoueurB, c'est ce qui est fait ici
         if self.total_argent <= montant:
             montant = self.total_argent
             

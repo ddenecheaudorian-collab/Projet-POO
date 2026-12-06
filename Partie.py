@@ -110,6 +110,9 @@ class Partie:
     @property
     def joueur_actif(self):
         return self._joueur_actif
+    @joueur_actif.setter
+    def joueur_actif(self, nv):
+        self._joueur_actif = nv
     @property
     def historique(self):
         return self._historique
@@ -119,7 +122,7 @@ class Partie:
 
 
     
-    def est_finie(self):
+    def est_finie(self): #Verifie si la partie est finie, donc si un joueur a construit ses 4 cartes monuments, renvoie True et le joueur qui a construit ses 4 monuments, sinon renvoie False,None
         for joueur in self._liste_joueur:
             temp = []
             for nom in joueur.liste_cartes:
@@ -156,7 +159,7 @@ class Partie:
         else:
             raise ValueError(f"Le joueur ne peut pas construire la carte {nom_carte}")
 
-    def echange(self, joueur1):
+    def echange(self, joueur1): #joueur1 choisit la carte d'un autre joueur et ils font un echange
 
         listes_cartes = []
 
@@ -187,7 +190,7 @@ class Partie:
 
         print()
 
-        if joueur1.est_IA:
+        if joueur1.est_IA: #Si le joueur qui initie l'echange est une IA (random) il choisit au hasard une de ses cartes, un joueur, et une carte de ce joueur, et ils echangent 
 
             indicej1 = self._liste_joueur.index(joueur1)
             carte1_aleatoire = joueur1.liste_cartes[random.choice(listes_cartes[indicej1]).nom]
@@ -206,7 +209,7 @@ class Partie:
 
             return carte1_aleatoire, joueur2, carte2_aleatoire
             
-        else:
+        else: #Si le joueur n'est pas une IA on demande au joueur directement
             while True:
                 try:
                     carte1 = joueur1.liste_cartes[input(f"\nChoisissez une carte du joueur {self._liste_joueur.index(joueur1)+1} que vous vous voulez échanger : ")]
@@ -247,14 +250,14 @@ class Partie:
 
     def jouer(self):
         fin_partie = False
-        while not fin_partie:
-            if self._joueur_actif >= len(self._liste_joueur):
+        while not fin_partie: #Tant qu'un joueur n'a pas construit ses 4 monuments
+            if self._joueur_actif >= len(self._liste_joueur): #Si le joueur qui a jouee le tour precedent etait le dernier joueur dans la liste, on recommence a partir du premier joueur
                 self._joueur_actif = 0
             self.deroulement_partie()
-            self._De1.roll_mem,self._De2.roll_mem = 0,0
-            fin_partie, gagnant = self.est_finie()
+            self._De1.roll_mem,self._De2.roll_mem = 0,0 #On reinitialise les lancer de de
+            fin_partie, gagnant = self.est_finie() #On verifie si un joueur a construit ses 4 monuments
 
-        print(f"============================== LE JOUEUR {gagnant} REMPORTE LA PARTIE ==============================")
+        print(f"==================================================== LE JOUEUR {gagnant} REMPORTE LA PARTIE ====================================================")
 
         listes_cartes = []
         
@@ -262,15 +265,19 @@ class Partie:
             temp = [
                 joueur.liste_cartes[c]
                 for c in joueur.liste_cartes
-                if joueur.liste_cartes[c].type not in ["Complexe", "Monument"] and joueur.liste_cartes[c].quantite > 0
+                if joueur.liste_cartes[c].type != "Monument" and joueur.liste_cartes[c].quantite > 0
+            ] + [
+                joueur.liste_cartes[c]
+                for c in joueur.liste_cartes
+                if joueur.liste_cartes[c].type == "Monument" and joueur.liste_cartes[c].est_construit == True
             ]
             listes_cartes.append(temp)
 
         # Affichage des cartes de tous les joueurs côte à côte
-        print("==== CARTES DE CHAQUE JOUEUR ====")
+        print("======================================================== CARTES DE CHAQUE JOUEUR =======================================================")
         print()
 
-        largeur = 35
+        largeur = 40
 
         print("".join(
             f"{'Joueur ' + str(i+1):<{largeur}}"
@@ -279,7 +286,11 @@ class Partie:
 
         for ligne in zip_longest(*listes_cartes, fillvalue=None):
             print("".join(
-                f"{carte.nom + ', Qté : ' + str(carte.quantite):<35}" if carte else f"{'':<35}"
+                (
+                    f"{carte.nom}, Qté : {carte.quantite}"
+                    if carte.type != "Monument"
+                    else f"{carte.nom}"
+                )[:35].ljust(35) if carte else f"{'':<35}"
                 for carte in ligne
             ))
 
@@ -287,7 +298,7 @@ class Partie:
         
             
 
-    def deroulement_partie(self):
+    def deroulement_partie(self): #Methode principale
         print()
         print(f"================================================ TOUR DU JOUEUR {self._joueur_actif+1} ================================================")
         print()
@@ -303,7 +314,7 @@ class Partie:
         
         joueur = self._liste_joueur[self._joueur_actif]
         self._joueur_actif += 1
-        for nom in joueur.liste_cartes:
+        for nom in joueur.liste_cartes: #On essaye d'abord de declencher les effets des monuments du joueur actif
             carte = joueur.liste_cartes[nom]
             if carte.type == "Monument":
                 carte.effet_carte(joueur , self, self._De1, self._De2)
@@ -316,7 +327,7 @@ class Partie:
         print(f"Dé 2 : {self._De2.roll_mem}")
         print()
 
-        for nom in joueur.liste_cartes:
+        for nom in joueur.liste_cartes: #Puis on declenche les effets des etablissements
             carte = joueur.liste_cartes[nom]
             if carte.type != "Monument":
                 carte.effet_carte(joueur , self, roll)
@@ -336,7 +347,7 @@ class Partie:
             if joueur.total_argent == 0:
                 economiser = True
             else:
-                economiser = True if npr.binomial(1,1/4) == 1 else False
+                economiser = True if npr.binomial(1,1/5) == 1 else False #L'IA random economise avec probabilite 1/5
         else:
             economiser = bool(input(f"Le joueur {self._liste_joueur.index(joueur)+1} doit-il économiser ? [Y/N]").lower() == "y")
             print()
@@ -346,7 +357,7 @@ class Partie:
             if joueur.est_IA:
                 input()
         else:
-            construction_possible = []
+            construction_possible = [] #On construit ici une liste qui contient tout les batiments que le joueur peut construire : Il en reste sur le plateau (partie) et le joueur a assez d'argent pour l'acheter
             for nom in self._reserve_etablissement:
                 carte_temp = self._reserve_etablissement[nom]
                 if carte_temp.type == "Monument":
